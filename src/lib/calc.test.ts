@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Subscription } from '../types'
 import {
   costPerCycle,
+  monthlyByCategory,
   monthlyCost,
   paymentsInMonth,
   rollBillingDate,
@@ -191,5 +192,28 @@ describe('배너', () => {
       ['c', 'trial', 1, 5000],
       ['a', 'billing', 3, 10000],
     ])
+  })
+})
+
+describe('monthlyByCategory', () => {
+  it('groups active subscriptions by category, puts blanks under 기타, sorts by amount', () => {
+    const rows = monthlyByCategory([
+      sub({ id: 'a', category: 'OTT', listPrice: 13500 }),
+      sub({ id: 'b', category: ' OTT ', listPrice: 10900 }),
+      sub({ id: 'c', category: '', listPrice: 4900 }),
+      sub({ id: 'd', category: '음악', listPrice: 120000, cycleMonths: 12 }),
+      sub({ id: 'e', category: 'AI', listPrice: 29000, status: 'trial' }),
+      sub({ id: 'f', category: '클라우드', listPrice: 0 }),
+    ])
+    expect(rows).toEqual([
+      { category: 'OTT', monthly: 24400, count: 2 },
+      { category: '음악', monthly: 10000, count: 1 },
+      { category: '기타', monthly: 4900, count: 1 },
+    ])
+  })
+
+  it('uses each person’s share and discounts', () => {
+    const rows = monthlyByCategory([sub({ category: 'OTT', listPrice: 17000, shareCount: 4, discountType: 'amount', discountValue: 1000 })])
+    expect(rows[0].monthly).toBe(4000)
   })
 })

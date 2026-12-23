@@ -143,3 +143,28 @@ export function paymentsInMonth(subs: Subscription[], month: string): CalendarPa
   }
   return list.filter((p) => p.amount > 0).sort((a, b) => a.date.localeCompare(b.date) || a.subscription.name.localeCompare(b.subscription.name, 'ko'))
 }
+
+export interface CategoryTotal {
+  category: string
+  monthly: number
+  count: number
+}
+
+/**
+ * 카테고리별 월 환산 실부담액 (구독중만). 빈 카테고리는 '기타'로 묶고 금액이 큰 순서로 돌려준다.
+ * 금액이 0원인 카테고리는 뺀다.
+ */
+export function monthlyByCategory(subs: Subscription[]): CategoryTotal[] {
+  const map = new Map<string, CategoryTotal>()
+  for (const s of subs) {
+    if (s.status !== 'active') continue
+    const category = s.category.trim() || '기타'
+    const entry = map.get(category) ?? { category, monthly: 0, count: 0 }
+    entry.monthly += monthlyCost(s)
+    entry.count += 1
+    map.set(category, entry)
+  }
+  return [...map.values()]
+    .filter((c) => c.monthly > 0)
+    .sort((a, b) => b.monthly - a.monthly || a.category.localeCompare(b.category, 'ko'))
+}

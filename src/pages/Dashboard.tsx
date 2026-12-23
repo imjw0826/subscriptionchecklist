@@ -7,6 +7,7 @@ import { diffDays, formatDday, parseISO } from '../lib/date'
 import { formatWon } from '../lib/format'
 import PaymentCalendar from '../components/PaymentCalendar'
 import SubscriptionTable, { type TableRow } from '../components/SubscriptionTable'
+import CategoryBreakdown from '../components/CategoryBreakdown'
 import { Avatar, EmptyState, Icon, PageHeader, StatusBadge, TimePill } from '../components/ui'
 import { Segmented } from '../components/motion'
 
@@ -115,6 +116,8 @@ export default function Dashboard() {
             <SubscriptionTable title="구독" rows={current} dateLabel="다음 결제" amountLabel="월 실부담" totalLabel="월 합계" empty="구독중인 서비스가 없어요" />
             <SubscriptionTable title="임시" rows={temporary} dateLabel="종료일" amountLabel="종료 후 월 금액" totalLabel="종료 후 월 합계" empty="무료체험이나 임시구독이 없어요" />
           </div>
+
+          <CategoryBreakdown subscriptions={data.subscriptions} />
         </>
       )}
     </div>
